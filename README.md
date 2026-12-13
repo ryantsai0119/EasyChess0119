@@ -33,3 +33,7 @@ python -m http.server 8765
 - `js/solver-worker.js` — cubejs worker
 - `js/color-detect.js` — 影像九宮格取色
 - `vendor/` — three.js r160、cubejs 1.3.2
+
+## 尺寸
+
+右側「尺寸」可切換 **3×3**／**4×4**。4×4 請先「隨機打亂」再「開始解」（依打亂公式反解逐步還原）。
