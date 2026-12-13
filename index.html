@@ -67,6 +67,12 @@
     </section>
 
     <section class="control-panel" aria-label="方塊設定">
+      <div class="size-row" role="group" aria-label="方塊尺寸">
+        <span class="mini-label">尺寸</span>
+        <button type="button" id="size-3" class="size-btn" aria-pressed="true">3×3</button>
+        <button type="button" id="size-4" class="size-btn" aria-pressed="false">4×4</button>
+      </div>
+
       <div class="mode-row" role="group" aria-label="輸入方式">
         <button type="button" id="mode-manual" aria-pressed="true">手動</button>
         <button type="button" id="mode-photo" aria-pressed="false">拍照</button>
@@ -75,12 +81,12 @@
 
       <aside class="hold-guide" id="hold-guide">
         <h2>握法</h2>
-        <p>白心朝上、綠心朝自己。紅在右、橘在左、藍在後、黃在下。中心色不需改。</p>
+        <p id="hold-copy">白心朝上、綠心朝自己。紅在右、橘在左、藍在後、黃在下。中心色不需改。</p>
       </aside>
 
       <div class="face-tabs" id="face-tabs"></div>
       <div class="paint-row">
-        <div class="face-grid" id="face-grid" aria-label="目前面 3×3"></div>
+        <div class="face-grid" id="face-grid" aria-label="目前面色格"></div>
         <div class="palette-wrap">
           <p class="mini-label">畫筆</p>
           <div class="palette" id="palette"></div>
