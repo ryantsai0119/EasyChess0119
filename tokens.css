@@ -1,75 +1,61 @@
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 */
-/* Hallmark · genre: atmospheric · macrostructure: Workbench · theme: Midnight · enrichment: E5 canvas battlefield · nav: N5 · footer: Ft2
- * tone: austere-battlefield · audience: casual lane-war players · use: recruit-and-push
- * axes: dark / geometric-sans / warm-amber */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 */
+/* Hallmark · genre: atmospheric · macrostructure: Workbench · theme: custom-workshop
+ * enrichment: E5 live 3D cube stage · nav: N5 pill · footer: Ft2
+ * tone: precise-workshop · audience: cube solvers · use: scan-paint-solve
+ * axes: dark-charcoal / geometric-sans / teal-signal */
 
 :root {
-  --color-paper: oklch(13% 0.014 250);
-  --color-paper-2: oklch(17% 0.016 250);
-  --color-paper-3: oklch(21% 0.018 248);
-  --color-ink: oklch(94% 0.012 80);
-  --color-ink-2: oklch(78% 0.014 70);
-  --color-muted: oklch(68% 0.016 60);
-  --color-rule: oklch(32% 0.02 250);
-  --color-rule-2: oklch(42% 0.022 250);
-  --color-accent: oklch(74% 0.15 55);
-  --color-accent-ink: oklch(16% 0.02 50);
-  --color-accent-soft: oklch(28% 0.06 55);
-  --color-focus: oklch(78% 0.16 55);
-  --color-ok: oklch(72% 0.12 145);
+  --color-paper: oklch(14% 0.012 230);
+  --color-paper-2: oklch(18% 0.014 230);
+  --color-paper-3: oklch(22% 0.016 228);
+  --color-ink: oklch(94% 0.01 95);
+  --color-ink-2: oklch(78% 0.012 90);
+  --color-muted: oklch(62% 0.014 85);
+  --color-rule: oklch(30% 0.018 230);
+  --color-rule-2: oklch(40% 0.02 230);
+  --color-accent: oklch(78% 0.13 195);
+  --color-accent-ink: oklch(16% 0.02 220);
+  --color-accent-soft: oklch(26% 0.05 195);
+  --color-focus: oklch(82% 0.12 195);
+  --color-ok: oklch(74% 0.13 145);
   --color-ok-soft: oklch(24% 0.04 145);
-  --color-bad: oklch(64% 0.16 22);
-  --color-bad-soft: oklch(24% 0.05 22);
-  --color-sky: oklch(16% 0.03 250);
-  --color-horizon: oklch(32% 0.07 48);
-  --color-ground: oklch(20% 0.028 72);
-  --color-road: oklch(28% 0.036 68);
-  --color-player: oklch(70% 0.12 58);
-  --color-player-deep: oklch(46% 0.1 52);
-  --color-enemy: oklch(62% 0.13 18);
-  --color-enemy-deep: oklch(40% 0.1 16);
-  --color-hp: oklch(68% 0.13 145);
-  --color-hp-low: oklch(64% 0.16 28);
-  --color-bloom: oklch(42% 0.1 48 / 0.28);
-  --color-bloom-2: oklch(32% 0.06 250 / 0.35);
-  --color-veil: oklch(8% 0.02 250 / 0.62);
+  --color-bad: oklch(66% 0.16 25);
+  --color-bad-soft: oklch(24% 0.05 25);
+  --color-bloom: oklch(40% 0.08 195 / 0.22);
+  --color-bloom-2: oklch(34% 0.06 40 / 0.18);
+  --color-veil: oklch(8% 0.02 230 / 0.72);
+  --color-stage: oklch(11% 0.014 230);
 
-  --font-display: "Tomorrow", "Noto Sans TC", sans-serif;
+  --sticker-U: #f4f4f0;
+  --sticker-R: #d63b2f;
+  --sticker-F: #2f9e4a;
+  --sticker-D: #f0d12a;
+  --sticker-L: #e07a22;
+  --sticker-B: #2b6fd6;
+  --sticker-empty: oklch(28% 0.02 230);
+
+  --font-display: "Syne", "Noto Sans TC", sans-serif;
   --font-body: "Noto Sans TC", sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
-
-  --space-3xs: 0.125rem;
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-  --space-3xl: 6rem;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-  --text-display: clamp(2.25rem, 8vw, 4.5rem);
-  --text-display-s: clamp(1.75rem, 5vw, 2.75rem);
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2rem, 4vw, 3rem);
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
-
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-
-  --rule-hair: 1px solid var(--color-rule);
-  --shadow-pill: 0 10px 28px -14px oklch(0% 0 0 / 0.45);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-sm: 0.4rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.1rem;
+  --shadow-stage: 0 24px 60px oklch(0% 0 0 / 0.45);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-h: 3.5rem;
 }
