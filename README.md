@@ -1,44 +1,35 @@
-# 青銅前線
+# EasyCube · 3D 魔術方塊解法
 
-瀏覽器裡就能打的原創單線戰爭。玩法接近大家常講的 Ancient Wars／Age of War：金幣招兵、單位自己上路對打、毀掉對面營壘。畫面是銅暮剪影：同一套畫筆畫標題、戰場、營壘與指揮列圖示。
+這個 GitHub Pages 網址（原 EasyChess／青銅前線）改成 **EasyCube**：用手動上色、拍照或錄影設定方塊狀態，在瀏覽器算出解法，並用 **Three.js 3D 模型**逐步示範。
 
-這不是任何商業遊戲的複製。名稱、單位、關卡與畫面都是新做的。
+線上：https://ryantsai0119.github.io/EasyChess0119/
 
-## 技術備註
+## 功能
 
-引擎／效能結論見 TECH_REVIEW.md；平衡／難度見 BALANCE_REPORT.md；QA 見 QA_REPORT.md。
+- **手動**：六面 3×3 點選上色（中心色鎖定，對齊標準握法）
+- **拍照**：開鏡頭擷取或上傳照片，自動抽樣九宮格顏色
+- **錄影**：錄一段後停在某一幀再讀色
+- **3D**：可旋轉縮放；解法可逐步／連續播放
+- **解法**：Kociemba 兩階段（`cubejs`），在 Web Worker 本機計算
 
-## 線上
+## 握法
 
-已改掛在原本的 EasyChess GitHub Pages：
+白心朝上、綠心朝自己 → 紅右、橘左、藍後、黃下。
 
-https://ryantsai0119.github.io/EasyChess0119/
+## 本機
 
-## 怎麼開
-
-用瀏覽器直接開 `index.html`，或在這個資料夾起一個靜態伺服器：
+需用 HTTP（ES modules + Worker，勿直接雙擊 `file://`）：
 
 ```bash
 python -m http.server 8765
 ```
 
-然後打開 `http://localhost:8765/`。
+開啟 http://localhost:8765/
 
-## 操作
+## 技術
 
-- 標題畫面按「開戰」直接進下一場，或從戰役選關
-- 點底部格子出兵，或鍵盤 `1`–`9`
-- `A` 升年代 · `T` 升砲塔 · `H` 戰號 · `V` 火箭
-- 空白鍵或 `Esc` 暫停；聲音與撤出在暫停選單裡
-- 進度存在這台瀏覽器的 `localStorage`（鍵名 `bronze-front-v1`）
-
-## 聲音
-
-- 第一次點畫面後才開音訊（瀏覽器限制）
-- 標題／戰役有低鳴環境；開戰後加遠鼓
-- 出兵、砍擊、射箭、戰號、火箭、勝負各有對應音效
-- 暫停選單可關聲音
-
-## 戰役
-
-八場，難度遞增。第一場只會遇到銅器敵兵，後面才會升鐵器、鑄鋼。
+- `js/cube-state.js` — facelet 狀態與轉面
+- `js/cube3d.js` — Three.js 26 小塊與動畫
+- `js/solver-worker.js` — cubejs worker
+- `js/color-detect.js` — 影像九宮格取色
+- `vendor/` — three.js r160、cubejs 1.3.2
