@@ -1,23 +1,35 @@
-# 青銅前線
+# EasyCube · 3D 魔術方塊解法
 
-這個 GitHub Pages 網址原本是 EasyChess 西洋棋。現在改放原創單線戰爭 **青銅前線**。
+這個 GitHub Pages 網址（原 EasyChess／青銅前線）改成 **EasyCube**：用手動上色、拍照或錄影設定方塊狀態，在瀏覽器算出解法，並用 **Three.js 3D 模型**逐步示範。
 
 線上：https://ryantsai0119.github.io/EasyChess0119/
 
-玩法接近 Ancient Wars／Age of War：金幣招兵、單位自己上路、拆掉對面營壘。名稱、單位、關卡與畫面都是新做的，不是商業遊戲的複製。
+## 功能
 
-## 操作
+- **手動**：六面 3×3 點選上色（中心色鎖定，對齊標準握法）
+- **拍照**：開鏡頭擷取或上傳照片，自動抽樣九宮格顏色
+- **錄影**：錄一段後停在某一幀再讀色
+- **3D**：可旋轉縮放；解法可逐步／連續播放
+- **解法**：Kociemba 兩階段（`cubejs`），在 Web Worker 本機計算
 
-- 點單位出兵，或鍵盤 `1`–`9`
-- `A` 升年代 · `T` 升砲塔 · `H` 戰號 · `V` 火箭 · 空白鍵暫停
-- 進度存在這台瀏覽器（`localStorage` 鍵名 `bronze-front-v1`）
+## 握法
+
+白心朝上、綠心朝自己 → 紅右、橘左、藍後、黃下。
 
 ## 本機
 
-用瀏覽器開 `index.html`，或：
+需用 HTTP（ES modules + Worker，勿直接雙擊 `file://`）：
 
 ```bash
 python -m http.server 8765
 ```
 
-來源在 EasyLinkERP 的 `web/bronze-front/`。
+開啟 http://localhost:8765/
+
+## 技術
+
+- `js/cube-state.js` — facelet 狀態與轉面
+- `js/cube3d.js` — Three.js 26 小塊與動畫
+- `js/solver-worker.js` — cubejs worker
+- `js/color-detect.js` — 影像九宮格取色
+- `vendor/` — three.js r160、cubejs 1.3.2

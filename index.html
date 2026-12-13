@@ -3,138 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>青銅前線 · 單線派兵</title>
-  <meta name="description" content="原創單線戰爭：用金幣招兵，沿一條战线推向敵營。玩法接近 Ancient Wars，但單位、關卡與畫面都是新做的。">
+  <title>EasyCube · 3D 魔術方塊解法</title>
+  <meta name="description" content="拍照、錄影或手動設定魔術方塊顏色，用 3D 模型逐步示範解法。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Tomorrow:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+    }
+  }
+  </script>
 </head>
-<body>
-  <nav class="nav-pill" id="nav" aria-label="主選單">
-    <a class="wordmark" href="#menu" data-screen="menu">青銅前線</a>
+<body data-mode="manual">
+  <nav class="nav-pill" aria-label="主選單">
+    <a class="wordmark" href="#">EasyCube</a>
     <ul class="nav-pill__links">
-      <li><a href="#battles" data-screen="battles">戰役</a></li>
-      <li><a href="#how" data-screen="how">規則</a></li>
+      <li><a href="#bench">工作台</a></li>
+      <li><a href="#how">怎麼用</a></li>
     </ul>
-    <button type="button" class="cta-fill" id="btn-quick" data-screen="battles">開戰</button>
+    <button type="button" class="cta-fill" id="btn-solve">開始解</button>
   </nav>
 
-  <main id="app">
-    <section id="screen-menu" class="screen is-on" aria-labelledby="menu-title">
-      <div class="brief">
-        <p class="kicker">單線 · 招兵 · 推營</p>
-        <h1 id="menu-title">青銅前線</h1>
-        <p class="lede">你記得那種把士兵丟上一条路、看他們自己打過去的遊戲。這是同型玩法的原創網頁版：金幣進帳、單位對撞、毀掉對面的營壘就贏。</p>
-        <div class="brief-actions">
-          <button type="button" class="btn-primary" data-screen="battles">打開戰役表</button>
-          <button type="button" class="btn-ghost" data-screen="how">先看規則</button>
-        </div>
-        <p class="note">不是 Ancient Wars: Caesar 的複製。名稱、單位、關卡與畫面都是新做的。</p>
+  <header class="hero" id="top">
+    <p class="kicker">拍照 · 錄影 · 手動 · 3D</p>
+    <h1>把亂掉的方塊<br>變成一步一步的解法</h1>
+    <p class="lede">對準六面讀色，或自己點格子上色。解法在瀏覽器算完，3D 模型會跟著轉，你照著轉實體方塊即可。</p>
+  </header>
+
+  <main class="bench" id="bench">
+    <section class="stage-panel" aria-label="3D 方塊">
+      <div class="stage-frame">
+        <canvas id="stage" aria-label="三維魔術方塊"></canvas>
+        <div class="stage-hint">拖曳旋轉 · 滾輪縮放</div>
       </div>
-      <aside class="slate" aria-label="戰況摘要">
-        <p class="slate-label">目前進度</p>
-        <p class="slate-stat" id="progress-stat">第 1 戰未開</p>
-        <p class="slate-copy" id="progress-copy">從河岸斥候開始。過關會解鎖下一場，存在這台瀏覽器裡。</p>
-        <dl class="slate-dl">
-          <div><dt>單位</dt><dd>9 種，三個年代</dd></div>
-          <div><dt>戰役</dt><dd>8 場遞增</dd></div>
-          <div><dt>操作</dt><dd>滑鼠點，或鍵盤 1–9</dd></div>
-        </dl>
+      <div class="stage-tools">
+        <button type="button" class="btn-ghost" id="btn-scramble">隨機打亂</button>
+        <button type="button" class="btn-ghost" id="btn-reset">復原顯示</button>
+        <button type="button" class="btn-ghost" id="btn-clear">清空貼色</button>
+        <label class="speed-wrap">速度
+          <input id="speed" type="range" min="0.5" max="2.5" step="0.1" value="1">
+        </label>
+      </div>
+      <p id="status" class="status" role="status">載入中…</p>
+    </section>
+
+    <section class="control-panel" aria-label="設定與解法">
+      <div class="mode-row" role="group" aria-label="輸入方式">
+        <button type="button" id="mode-manual" aria-pressed="true">手動</button>
+        <button type="button" id="mode-photo" aria-pressed="false">拍照</button>
+        <button type="button" id="mode-video" aria-pressed="false">錄影</button>
+      </div>
+
+      <aside class="hold-guide" id="hold-guide">
+        <h2>握法</h2>
+        <p>白心朝上、綠心朝自己。紅在右、橘在左、藍在後、黃在下。中心色不需改。</p>
       </aside>
-    </section>
 
-    <section id="screen-battles" class="screen" hidden aria-labelledby="battles-title">
-      <header class="screen-head">
-        <h2 id="battles-title">戰役表</h2>
-        <p>一條路，兩座營。越後面的敵人越會存錢、升年代。</p>
-      </header>
-      <ol class="campaign" id="campaign"></ol>
-    </section>
-
-    <section id="screen-how" class="screen" hidden aria-labelledby="how-title">
-      <header class="screen-head">
-        <h2 id="how-title">怎麼打</h2>
-        <p>沒有走位微操。你做的是時機：何時出兵、何時存錢升年代。</p>
-      </header>
-      <div class="how-grid">
-        <article>
-          <h3>金幣自己長</h3>
-          <p>雙方每秒進帳。打死敵兵會再拿到一筆。錢不夠的按鈕會暗掉。</p>
-        </article>
-        <article>
-          <h3>點了就上路</h3>
-          <p>單位從己營走出，撞到敵人就打。遠程會停下來射。打到敵營血條歸零即勝。</p>
-        </article>
-        <article>
-          <h3>年代與砲塔</h3>
-          <p>升年代解鎖更貴、更硬的單位，舊兵仍可出。砲塔守在營前，專門打靠近的敵人。</p>
-        </article>
-        <article>
-          <h3>戰號與火箭</h3>
-          <p>戰號讓己方暫時打得更痛。鐵器起可放火箭，打中段整排敵兵。兩招都有冷卻。</p>
-        </article>
+      <div class="face-tabs" id="face-tabs"></div>
+      <div class="paint-row">
+        <div class="face-grid" id="face-grid" aria-label="目前面 3×3"></div>
+        <div class="palette-wrap">
+          <p class="mini-label">畫筆</p>
+          <div class="palette" id="palette"></div>
+        </div>
       </div>
-      <p class="keys">鍵盤：<kbd>1</kbd>–<kbd>9</kbd> 出兵 · <kbd>A</kbd> 年代 · <kbd>T</kbd> 砲塔 · <kbd>H</kbd> 戰號 · <kbd>V</kbd> 火箭 · <kbd>空白</kbd> 暫停</p>
-    </section>
 
-    <section id="screen-play" class="screen screen-play" hidden aria-labelledby="play-title">
-      <header class="hud" id="hud">
-        <div class="hud-left">
-          <h2 id="play-title" class="hud-title">河岸斥候</h2>
-          <p class="hud-age" id="hud-age">銅器</p>
+      <div class="cam-panel" id="cam-panel" hidden>
+        <div class="cam-frame">
+          <video id="video" playsinline muted></video>
+          <div class="cam-overlay" aria-hidden="true"></div>
+          <canvas id="capture-canvas" hidden></canvas>
         </div>
-        <dl class="hud-meters">
-          <div>
-            <dt>金幣</dt>
-            <dd id="hud-gold">0</dd>
-          </div>
-          <div>
-            <dt>進帳</dt>
-            <dd id="hud-income">0／秒</dd>
-          </div>
-          <div>
-            <dt>己營</dt>
-            <dd id="hud-php">0</dd>
-          </div>
-          <div>
-            <dt>敵營</dt>
-            <dd id="hud-ehp">0</dd>
-          </div>
-        </dl>
-        <div class="hud-tools">
-          <button type="button" class="btn-tool" id="btn-mute" aria-pressed="false">聲音開</button>
-          <button type="button" class="btn-tool" id="btn-pause" aria-pressed="false">暫停</button>
-          <button type="button" class="btn-tool btn-tool-danger" id="btn-retreat">撤出</button>
+        <div class="cam-actions">
+          <button type="button" class="btn-primary" id="btn-cam-start">開鏡頭</button>
+          <button type="button" class="btn-ghost" id="btn-cam-stop">關鏡頭</button>
+          <button type="button" class="btn-primary" id="btn-snap">擷取此面</button>
+          <button type="button" class="btn-primary" id="btn-use-frame">讀取此面</button>
+          <button type="button" class="btn-ghost" id="btn-record">開始錄影</button>
+          <label class="file-btn" id="file-photo">上傳照片
+            <input type="file" accept="image/*" capture="environment" hidden>
+          </label>
         </div>
-      </header>
+      </div>
 
-      <figure class="field-frame">
-        <canvas id="field" width="1100" height="420" aria-label="戰場"></canvas>
-        <figcaption class="sr-only">左側是你的營壘，右側是敵營。單位沿中間土路推進。</figcaption>
-      </figure>
-
-      <div class="console" id="console">
-        <div class="console-row" id="unit-row" role="group" aria-label="招兵"></div>
-        <div class="console-row console-row-cmd" id="cmd-row"></div>
-        <p class="console-hint" id="console-hint" role="status"></p>
+      <div class="solution-block">
+        <div class="solution-head">
+          <h2>解法步驟</h2>
+          <p id="solution-meta">尚無解法</p>
+        </div>
+        <div class="playback">
+          <button type="button" class="btn-ghost" id="btn-prev">上一步</button>
+          <button type="button" class="btn-primary" id="btn-step">下一步</button>
+          <button type="button" class="btn-primary" id="btn-play">播放全部</button>
+          <button type="button" class="btn-ghost" id="btn-stop">停止</button>
+        </div>
+        <ol class="solution-list" id="solution-list"></ol>
       </div>
     </section>
   </main>
 
-  <div id="overlay" class="overlay" hidden>
-    <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-      <h2 id="overlay-title">暫停</h2>
-      <p id="overlay-copy"></p>
-      <div class="overlay-actions" id="overlay-actions"></div>
+  <section class="how" id="how">
+    <header class="how-head">
+      <h2>怎麼用</h2>
+      <p>三種輸入，同一個 3D 解法播放器。</p>
+    </header>
+    <div class="how-grid">
+      <article>
+        <h3>手動設定</h3>
+        <p>選畫筆顏色，點每一面的 3×3。中心格鎖死，幫你對齊標準方位。</p>
+      </article>
+      <article>
+        <h3>拍照讀色</h3>
+        <p>每面拍一張或開鏡頭擷取。程式會抽樣九宮格顏色，不準就點格子改。</p>
+      </article>
+      <article>
+        <h3>錄影取格</h3>
+        <p>錄一段或暫停在某一幀，按「讀取此面」把當下畫面變成貼色。</p>
+      </article>
+      <article>
+        <h3>3D 跟著轉</h3>
+        <p>解法用 Kociemba 兩階段演算法在本機算。逐步或一次播放，對照實體方塊。</p>
+      </article>
     </div>
-  </div>
+  </section>
 
   <footer class="foot-line">
-    <p>青銅前線 · 原創單線戰爭 · 2026 · 開 index.html 就能打</p>
+    <p>EasyCube · 取代舊版 EasyChess／青銅前線頁面 · 資料只留在你的瀏覽器</p>
   </footer>
 
-  <script src="game.js"></script>
+  <script src="vendor/cubejs/cube.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
