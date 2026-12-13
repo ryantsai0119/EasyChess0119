@@ -83,7 +83,7 @@ function initDom() {
     "btn-step", "btn-prev", "btn-stop", "speed", "cam-panel", "video",
     "capture-canvas", "btn-cam-start", "btn-cam-stop", "btn-snap", "btn-record",
     "btn-use-frame", "mode-manual", "mode-photo", "mode-video", "hold-guide",
-    "hold-copy", "file-photo", "size-3", "size-4"
+    "hold-copy", "file-photo", "size-3", "size-4", "cam-overlay"
   ].forEach((id) => {
     els[id] = $(id);
   });
@@ -134,6 +134,9 @@ function paintUi() {
       : "白心朝上、綠心朝自己。紅在右、橘在左、藍在後、黃在下。中心色不需改。";
   }
   document.body.dataset.size = String(state.size);
+  if (els["cam-overlay"]) {
+    els["cam-overlay"].dataset.n = String(state.size);
+  }
 }
 
 function renderSizeButtons() {
@@ -226,8 +229,8 @@ function setMode(mode) {
     mode === "manual"
       ? `手動模式：選顏色，再點 ${gridLabel} 格子。中心色已鎖定。`
       : mode === "photo"
-        ? "拍照模式：對準一面 → 擷取 → 自動讀色，不對再手動改。"
-        : "錄影模式：開啟鏡頭或錄一段，再擷取目前畫面讀色。"
+        ? `拍照模式（${gridLabel}）：對準一面放進框內 → 擷取／上傳 → 自動讀 ${is4() ? "16" : "9"} 格，不對再手動改。`
+        : `錄影模式（${gridLabel}）：開鏡頭或錄一段，停在要的畫面再按「讀取此面」。`
   );
 }
 
@@ -244,8 +247,8 @@ function setSize(n) {
   state.lastScramble = null;
   paintUi();
   setStatus(n === 4
-    ? "已切換 4×4。可用隨機打亂後按「開始解」還原；也可手動／拍照上色。"
-    : "已切換 3×3。", "ok");
+    ? "已切換 4×4。手動／拍照／錄影都會用 16 格讀色；打亂後可按「開始解」還原。"
+    : "已切換 3×3。手動／拍照／錄影都會用 9 格讀色。", "ok");
 }
 
 function initSolver3() {
