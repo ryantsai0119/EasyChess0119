@@ -96,7 +96,7 @@
       <div class="cam-panel" id="cam-panel" hidden>
         <div class="cam-frame">
           <video id="video" playsinline muted></video>
-          <div class="cam-overlay" aria-hidden="true"></div>
+          <div class="cam-overlay" id="cam-overlay" data-n="3" aria-hidden="true"></div>
           <canvas id="capture-canvas" hidden></canvas>
         </div>
         <div class="cam-actions">
@@ -116,20 +116,20 @@
   <section class="how" id="how">
     <header class="how-head">
       <h2>怎麼用</h2>
-      <p>三種輸入，同一個 3D 解法播放器。</p>
+      <p>先選 3×3 或 4×4，再用手動／拍照／錄影設定，同一個 3D 播放器。</p>
     </header>
     <div class="how-grid">
       <article>
         <h3>手動設定</h3>
-        <p>選畫筆顏色，點每一面的 3×3。中心格鎖死，幫你對齊標準方位。</p>
+        <p>選畫筆顏色，點每一面的色格（3×3 或 4×4）。中心格鎖死，幫你對齊標準方位。</p>
       </article>
       <article>
         <h3>拍照讀色</h3>
-        <p>每面拍一張或開鏡頭擷取。程式會抽樣九宮格顏色，不準就點格子改。</p>
+        <p>切好尺寸後，每面拍一張或開鏡頭擷取。框線會對應 9／16 格，不準就點格子改。</p>
       </article>
       <article>
         <h3>錄影取格</h3>
-        <p>錄一段或暫停在某一幀，按「讀取此面」把當下畫面變成貼色。</p>
+        <p>錄一段或停在某一幀，按「讀取此面」依目前尺寸讀成 3×3 或 4×4 貼色。</p>
       </article>
       <article>
         <h3>3D 跟著轉</h3>
