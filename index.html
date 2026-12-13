@@ -50,9 +50,23 @@
         </label>
       </div>
       <p id="status" class="status" role="status">載入中…</p>
+
+      <div class="solution-block">
+        <div class="solution-head">
+          <h2>解法步驟</h2>
+          <p id="solution-meta">尚無解法</p>
+        </div>
+        <div class="playback">
+          <button type="button" class="btn-ghost" id="btn-prev">上一步</button>
+          <button type="button" class="btn-primary" id="btn-step">下一步</button>
+          <button type="button" class="btn-primary" id="btn-play">播放全部</button>
+          <button type="button" class="btn-ghost" id="btn-stop">停止</button>
+        </div>
+        <ol class="solution-list" id="solution-list"></ol>
+      </div>
     </section>
 
-    <section class="control-panel" aria-label="設定與解法">
+    <section class="control-panel" aria-label="方塊設定">
       <div class="mode-row" role="group" aria-label="輸入方式">
         <button type="button" id="mode-manual" aria-pressed="true">手動</button>
         <button type="button" id="mode-photo" aria-pressed="false">拍照</button>
@@ -89,20 +103,6 @@
             <input type="file" accept="image/*" capture="environment" hidden>
           </label>
         </div>
-      </div>
-
-      <div class="solution-block">
-        <div class="solution-head">
-          <h2>解法步驟</h2>
-          <p id="solution-meta">尚無解法</p>
-        </div>
-        <div class="playback">
-          <button type="button" class="btn-ghost" id="btn-prev">上一步</button>
-          <button type="button" class="btn-primary" id="btn-step">下一步</button>
-          <button type="button" class="btn-primary" id="btn-play">播放全部</button>
-          <button type="button" class="btn-ghost" id="btn-stop">停止</button>
-        </div>
-        <ol class="solution-list" id="solution-list"></ol>
       </div>
     </section>
   </main>
