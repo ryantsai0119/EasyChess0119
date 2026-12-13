@@ -4,9 +4,10 @@ import { nearestColor } from "./cube-state.js";
  * Sample a 3×3 sticker grid from an image / video frame.
  * region is {x,y,w,h} in source pixel coords (the square over the face).
  */
-export function sampleFaceColors(source, region) {
+export function sampleFaceColors(source, region, grid = 3) {
+  const n = grid === 4 ? 4 : 3;
   const canvas = document.createElement("canvas");
-  const size = 240;
+  const size = n === 4 ? 320 : 240;
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -14,10 +15,10 @@ export function sampleFaceColors(source, region) {
   ctx.drawImage(source, x, y, w, h, 0, 0, size, size);
 
   const colors = [];
-  const cell = size / 3;
+  const cell = size / n;
   const inset = cell * 0.28;
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
+  for (let row = 0; row < n; row++) {
+    for (let col = 0; col < n; col++) {
       const sx = col * cell + inset;
       const sy = row * cell + inset;
       const sw = cell - inset * 2;

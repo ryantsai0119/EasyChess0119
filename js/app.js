@@ -15,36 +15,48 @@ import {
   scrambleMoves,
   isSolved
 } from "./cube-state.js";
+import {
+  createSolvedFacelets4,
+  lockCenters4,
+  setSticker4,
+  setFaceStickers4,
+  getFaceStickers4,
+  validateColorCounts4,
+  applyMoves4,
+  parseMoves4,
+  scrambleMoves4,
+  invertMoves4,
+  isSolved4,
+} from "./cube4-state.js";
 import { sampleFaceColors, defaultSquareRegion } from "./color-detect.js";
 
 const MOVE_HINT = {
-  U: "上面順時針",
-  "U'": "上面逆時針",
-  U2: "上面轉半圈",
-  R: "右面順時針",
-  "R'": "右面逆時針",
-  R2: "右面轉半圈",
-  F: "前面順時針",
-  "F'": "前面逆時針",
-  F2: "前面轉半圈",
-  D: "下面順時針",
-  "D'": "下面逆時針",
-  D2: "下面轉半圈",
-  L: "左面順時針",
-  "L'": "左面逆時針",
-  L2: "左面轉半圈",
-  B: "後面順時針",
-  "B'": "後面逆時針",
-  B2: "後面轉半圈"
+  U: "上面順時針", "U'": "上面逆時針", U2: "上面轉半圈",
+  R: "右面順時針", "R'": "右面逆時針", R2: "右面轉半圈",
+  F: "前面順時針", "F'": "前面逆時針", F2: "前面轉半圈",
+  D: "下面順時針", "D'": "下面逆時針", D2: "下面轉半圈",
+  L: "左面順時針", "L'": "左面逆時針", L2: "左面轉半圈",
+  B: "後面順時針", "B'": "後面逆時針", B2: "後面轉半圈",
+  Uw: "上兩層順時針", "Uw'": "上兩層逆時針", Uw2: "上兩層轉半圈",
+  Rw: "右兩層順時針", "Rw'": "右兩層逆時針", Rw2: "右兩層轉半圈",
+  Fw: "前兩層順時針", "Fw'": "前兩層逆時針", Fw2: "前兩層轉半圈",
+  Dw: "下兩層順時針", "Dw'": "下兩層逆時針", Dw2: "下兩層轉半圈",
+  Lw: "左兩層順時針", "Lw'": "左兩層逆時針", Lw2: "左兩層轉半圈",
+  Bw: "後兩層順時針", "Bw'": "後兩層逆時針", Bw2: "後兩層轉半圈"
 };
 
+const CENTER4 = new Set([5, 6, 9, 10]);
+
 const state = {
-  facelets: lockCenters(createSolvedFacelets().map(() => "?")),
+  size: 3,
+  facelets: createSolvedFacelets(),
   activeFace: "F",
   brush: "F",
   mode: "manual",
   solution: [],
   step: 0,
+  solutionFacelets: null,
+  lastScramble: null,
   solving: false,
   stream: null,
   recording: false,
@@ -53,14 +65,12 @@ const state = {
   videoUrl: null
 };
 
-// Centers always locked to standard orientation.
-state.facelets = lockCenters(createSolvedFacelets().map((c, i) => ((i % 9) === 4 ? c : "?")));
-
 const els = {};
 let cube3d = null;
-let solver = null;
-let solverReady = false;
-let solverWaiters = [];
+let solver3 = null;
+let solver3Ready = false;
+let solver3Waiters = [];
+let solveReqId = 0;
 
 function $(id) {
   return document.getElementById(id);
@@ -68,34 +78,12 @@ function $(id) {
 
 function initDom() {
   [
-    "stage",
-    "face-tabs",
-    "face-grid",
-    "palette",
-    "status",
-    "solution-list",
-    "solution-meta",
-    "btn-solve",
-    "btn-scramble",
-    "btn-reset",
-    "btn-play",
-    "btn-step",
-    "btn-prev",
-    "btn-stop",
-    "speed",
-    "cam-panel",
-    "video",
-    "capture-canvas",
-    "btn-cam-start",
-    "btn-cam-stop",
-    "btn-snap",
-    "btn-record",
-    "btn-use-frame",
-    "mode-manual",
-    "mode-photo",
-    "mode-video",
-    "hold-guide",
-    "file-photo"
+    "stage", "face-tabs", "face-grid", "palette", "status", "solution-list",
+    "solution-meta", "btn-solve", "btn-scramble", "btn-reset", "btn-play",
+    "btn-step", "btn-prev", "btn-stop", "speed", "cam-panel", "video",
+    "capture-canvas", "btn-cam-start", "btn-cam-stop", "btn-snap", "btn-record",
+    "btn-use-frame", "mode-manual", "mode-photo", "mode-video", "hold-guide",
+    "hold-copy", "file-photo", "size-3", "size-4"
   ].forEach((id) => {
     els[id] = $(id);
   });
@@ -106,16 +94,52 @@ function setStatus(msg, kind = "") {
   els.status.dataset.kind = kind;
 }
 
+function is4() {
+  return state.size === 4;
+}
+
 function syncCenters() {
-  state.facelets = lockCenters(state.facelets);
+  state.facelets = is4() ? lockCenters4(state.facelets) : lockCenters(state.facelets);
+}
+
+function makeSolved() {
+  return is4() ? createSolvedFacelets4() : createSolvedFacelets();
+}
+
+function makeCleared() {
+  if (is4()) {
+    return lockCenters4(createSolvedFacelets4().map(() => "?"));
+  }
+  return lockCenters(createSolvedFacelets().map((c, i) => ((i % 9) === 4 ? c : "?")));
+}
+
+function applyMovesN(facelets, moves) {
+  return is4() ? applyMoves4(facelets, moves) : applyMoves(facelets, moves);
+}
+
+function parseMovesN(sol) {
+  return is4() ? parseMoves4(sol) : parseMoves(sol);
 }
 
 function paintUi() {
+  renderSizeButtons();
   renderTabs();
   renderGrid();
   renderPalette();
   cube3d.setFacelets(state.facelets);
   updateSolutionUi();
+  if (els["hold-copy"]) {
+    els["hold-copy"].textContent = is4()
+      ? "白心朝上、綠心朝自己。紅右橘左藍後黃下。每面正中央 2×2 中心色鎖定。"
+      : "白心朝上、綠心朝自己。紅在右、橘在左、藍在後、黃在下。中心色不需改。";
+  }
+  document.body.dataset.size = String(state.size);
+}
+
+function renderSizeButtons() {
+  if (!els["size-3"]) return;
+  els["size-3"].setAttribute("aria-pressed", state.size === 3 ? "true" : "false");
+  els["size-4"].setAttribute("aria-pressed", state.size === 4 ? "true" : "false");
 }
 
 function renderTabs() {
@@ -134,21 +158,35 @@ function renderTabs() {
   }
 }
 
+function isCenterCell(i) {
+  if (is4()) return CENTER4.has(i);
+  return i === 4;
+}
+
 function renderGrid() {
-  const nine = getFaceStickers(state.facelets, state.activeFace);
+  const stickers = is4()
+    ? getFaceStickers4(state.facelets, state.activeFace)
+    : getFaceStickers(state.facelets, state.activeFace);
+  const n = is4() ? 4 : 3;
   els["face-grid"].innerHTML = "";
   els["face-grid"].dataset.face = state.activeFace;
-  nine.forEach((color, i) => {
+  els["face-grid"].dataset.n = String(n);
+  els["face-grid"].style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+  stickers.forEach((color, i) => {
     const cell = document.createElement("button");
     cell.type = "button";
-    cell.className = "sticker" + (i === 4 ? " is-center" : "");
+    const center = isCenterCell(i);
+    cell.className = "sticker" + (center ? " is-center" : "");
     cell.style.background = COLOR_HEX[color] || COLOR_HEX["?"];
-    cell.title = i === 4 ? "中心色固定（決定方位）" : "點一下上色";
-    cell.disabled = i === 4;
+    cell.title = center ? "中心色固定（決定方位）" : "點一下上色";
+    cell.disabled = center;
     cell.addEventListener("click", () => {
-      if (i === 4) return;
-      state.facelets = setSticker(state.facelets, state.activeFace, i, state.brush);
+      if (center) return;
+      state.facelets = is4()
+        ? setSticker4(state.facelets, state.activeFace, i, state.brush)
+        : setSticker(state.facelets, state.activeFace, i, state.brush);
       syncCenters();
+      state.lastScramble = null;
       paintUi();
     });
     els["face-grid"].appendChild(cell);
@@ -183,59 +221,97 @@ function setMode(mode) {
   els["btn-record"].hidden = mode !== "video";
   els["btn-snap"].hidden = mode === "manual";
   els["file-photo"].hidden = mode !== "photo";
+  const gridLabel = is4() ? "4×4" : "3×3";
   setStatus(
     mode === "manual"
-      ? "手動模式：選顏色，再點 3×3 格子。中心色已鎖定。"
+      ? `手動模式：選顏色，再點 ${gridLabel} 格子。中心色已鎖定。`
       : mode === "photo"
         ? "拍照模式：對準一面 → 擷取 → 自動讀色，不對再手動改。"
         : "錄影模式：開啟鏡頭或錄一段，再擷取目前畫面讀色。"
   );
 }
 
-function initSolver() {
-  solver = new Worker(new URL("./solver-worker.js", import.meta.url));
-  solver.onmessage = (ev) => {
+function setSize(n) {
+  if (n !== 3 && n !== 4) return;
+  if (state.size === n) return;
+  cube3d.stopPlayback();
+  state.size = n;
+  cube3d.setSize(n);
+  state.facelets = makeSolved();
+  state.solution = [];
+  state.step = 0;
+  state.solutionFacelets = null;
+  state.lastScramble = null;
+  paintUi();
+  setStatus(n === 4
+    ? "已切換 4×4。可用隨機打亂後按「開始解」還原；也可手動／拍照上色。"
+    : "已切換 3×3。", "ok");
+}
+
+function initSolver3() {
+  solver3 = new Worker(new URL("./solver-worker.js", import.meta.url));
+  solver3.onmessage = (ev) => {
     const data = ev.data || {};
     if (data.type === "ready") {
-      solverReady = true;
-      solverWaiters.splice(0).forEach((fn) => fn());
-      setStatus("解法引擎就緒。設定方塊後按「開始解」", "ok");
+      solver3Ready = true;
+      solver3Waiters.splice(0).forEach((fn) => fn());
+      if (state.size === 3) setStatus("解法引擎就緒。右側可選 3×3／4×4。", "ok");
       return;
     }
-    if (data.type === "error") {
-      setStatus("解法引擎啟動失敗：" + data.error, "bad");
-    }
+    if (data.type === "error") setStatus("3×3 解法引擎啟動失敗：" + data.error, "bad");
   };
-  solver.onerror = (err) => {
-    setStatus("Worker 錯誤：" + err.message, "bad");
-  };
+  solver3.onerror = (err) => setStatus("Worker 錯誤：" + err.message, "bad");
 }
 
-function whenSolverReady() {
-  if (solverReady) return Promise.resolve();
-  return new Promise((resolve) => solverWaiters.push(resolve));
+function whenSolver3Ready() {
+  if (solver3Ready) return Promise.resolve();
+  return new Promise((resolve) => solver3Waiters.push(resolve));
 }
 
-let solveReqId = 0;
-function solveFacelets(facelets) {
-  return whenSolverReady().then(
+function solve3Facelets(facelets) {
+  return whenSolver3Ready().then(
     () =>
       new Promise((resolve) => {
         const id = ++solveReqId;
         const onMsg = (ev) => {
           const data = ev.data || {};
           if (data.type !== "result" || data.id !== id) return;
-          solver.removeEventListener("message", onMsg);
+          solver3.removeEventListener("message", onMsg);
           resolve(data);
         };
-        solver.addEventListener("message", onMsg);
-        solver.postMessage({ type: "solve", id, facelets: faceletsToString(facelets) });
+        solver3.addEventListener("message", onMsg);
+        solver3.postMessage({ type: "solve", id, facelets: faceletsToString(facelets) });
       })
   );
 }
 
 async function onSolve() {
   syncCenters();
+  if (is4()) {
+    const errors = validateColorCounts4(state.facelets);
+    if (errors.length) {
+      setStatus(errors[0], "bad");
+      return;
+    }
+    if (isSolved4(state.facelets)) {
+      state.solution = [];
+      updateSolutionUi();
+      setStatus("已經是復原狀態！", "ok");
+      return;
+    }
+    if (state.lastScramble && state.lastScramble.length) {
+      state.solution = invertMoves4(state.lastScramble);
+      state.step = 0;
+      state.solutionFacelets = state.facelets.slice();
+      cube3d.setFacelets(state.facelets);
+      updateSolutionUi();
+      setStatus(`4×4：依打亂反解，共 ${state.solution.length} 步。`, "ok");
+      return;
+    }
+    setStatus("4×4 請先按「隨機打亂」再「開始解」（會依打亂公式反解）。手動／拍照可先上色預覽。", "bad");
+    return;
+  }
+
   const errors = validateColorCounts(state.facelets);
   if (errors.length) {
     setStatus(errors[0], "bad");
@@ -244,23 +320,20 @@ async function onSolve() {
   state.solving = true;
   els["btn-solve"].disabled = true;
   setStatus("計算解法中…");
-  const result = await solveFacelets(state.facelets);
+  const result = await solve3Facelets(state.facelets);
   state.solving = false;
   els["btn-solve"].disabled = false;
   if (!result.ok) {
-    setStatus("無法求解：" + (result.error || "狀態可能不合法（缺角／翻邊）"), "bad");
+    setStatus("無法求解：" + (result.error || "狀態可能不合法"), "bad");
     return;
   }
   state.solution = parseMoves(result.solution);
   state.step = 0;
-  // Keep logical + 3D in sync at scramble state
+  state.solutionFacelets = state.facelets.slice();
   cube3d.setFacelets(state.facelets);
   updateSolutionUi();
-  if (!state.solution.length) {
-    setStatus("已經是復原狀態！", "ok");
-  } else {
-    setStatus(`找到 ${state.solution.length} 步。跟著 3D 或逐步按鈕操作實體方塊。`, "ok");
-  }
+  if (!state.solution.length) setStatus("已經是復原狀態！", "ok");
+  else setStatus(`找到 ${state.solution.length} 步。跟著 3D 或逐步按鈕操作。`, "ok");
 }
 
 function updateSolutionUi() {
@@ -269,7 +342,7 @@ function updateSolutionUi() {
   state.solution.forEach((m, i) => {
     const li = document.createElement("li");
     li.className = "move" + (i === state.step ? " is-current" : i < state.step ? " is-done" : "");
-    li.innerHTML = `<strong>${m}</strong><span>${MOVE_HINT[m] || ""}</span>`;
+    li.innerHTML = `<strong>${m}</strong><span>${MOVE_HINT[m] || (is4() ? "兩層／單層轉動" : "")}</span>`;
     li.addEventListener("click", () => jumpToStep(i));
     list.appendChild(li);
   });
@@ -279,11 +352,9 @@ function updateSolutionUi() {
     : "尚無解法";
 }
 
-async function jumpToStep(target) {
-  // Rebuild from original facelets + moves[0..target)
-  // We store original at solution time — keep a snapshot
+function jumpToStep(target) {
   if (!state.solutionFacelets) return;
-  const applied = applyMoves(state.solutionFacelets, state.solution.slice(0, target));
+  const applied = applyMovesN(state.solutionFacelets, state.solution.slice(0, target));
   state.facelets = applied.slice();
   state.step = target;
   cube3d.setFacelets(state.facelets);
@@ -292,66 +363,64 @@ async function jumpToStep(target) {
 
 async function onScramble() {
   cube3d.stopPlayback();
-  const moves = scrambleMoves(24);
-  state.facelets = applyMoves(createSolvedFacelets(), moves);
+  const moves = is4() ? scrambleMoves4(28) : scrambleMoves(24);
+  state.lastScramble = moves.slice();
+  state.facelets = applyMovesN(makeSolved(), moves);
   state.solution = [];
   state.step = 0;
   state.solutionFacelets = null;
   setStatus("打亂動畫中…");
   const prevSpeed = cube3d.speed;
   cube3d.setSpeed(Math.max(prevSpeed, 2.2));
-  cube3d.setFacelets(createSolvedFacelets());
+  cube3d.setFacelets(makeSolved());
   await cube3d.playMoves(moves);
   cube3d.setSpeed(prevSpeed);
   cube3d.setFacelets(state.facelets);
   paintUi();
-  setStatus("已打亂。可按「開始解」或繼續手動改色。");
+  setStatus(is4()
+    ? "4×4 已打亂。按「開始解」會依打亂公式逐步還原。"
+    : "已打亂。可按「開始解」或繼續手動改色。");
 }
 
 function onReset() {
-  state.facelets = lockCenters(createSolvedFacelets().map((c, i) => ((i % 9) === 4 ? c : "?")));
-  // Actually reset to solved for convenience of demo, with option — user asked for setup helper
-  // Better: reset to solved fully painted so 3D looks good, empty for input faces optional
-  state.facelets = createSolvedFacelets();
+  state.facelets = makeSolved();
   state.solution = [];
   state.step = 0;
   state.solutionFacelets = null;
+  state.lastScramble = null;
   cube3d.stopPlayback();
   paintUi();
-  setStatus("已復原成完整方塊。可打亂，或清空後手動輸入。");
+  setStatus("已復原成完整方塊。");
 }
 
 function onClearPaint() {
-  state.facelets = lockCenters(createSolvedFacelets().map((c, i) => ((i % 9) === 4 ? c : "?")));
+  state.facelets = makeCleared();
   state.solution = [];
   state.step = 0;
   state.solutionFacelets = null;
+  state.lastScramble = null;
   cube3d.stopPlayback();
   paintUi();
-  setStatus("已清空貼色（中心保留）。依序塗六面，或用相機讀色。");
+  setStatus("已清空貼色（中心保留）。");
 }
 
 async function stepForward() {
   if (!state.solution.length || state.step >= state.solution.length) return;
-  if (!state.solutionFacelets) {
-    state.solutionFacelets = state.facelets.slice();
-  }
+  if (!state.solutionFacelets) state.solutionFacelets = state.facelets.slice();
   const move = state.solution[state.step];
-  state.facelets = applyMoves(state.facelets, [move]);
+  state.facelets = applyMovesN(state.facelets, [move]);
   state.step += 1;
   updateSolutionUi();
   await cube3d.playMoves([move]);
   cube3d.setFacelets(state.facelets);
-  if (state.step >= state.solution.length && isSolved(state.facelets)) {
-    setStatus("完成！方塊已復原。", "ok");
-  }
+  const done = is4() ? isSolved4(state.facelets) : isSolved(state.facelets);
+  if (state.step >= state.solution.length && done) setStatus("完成！方塊已復原。", "ok");
 }
 
 async function stepBack() {
   if (!state.solution.length || state.step <= 0 || !state.solutionFacelets) return;
   const target = state.step - 1;
-  const applied = applyMoves(state.solutionFacelets, state.solution.slice(0, target));
-  state.facelets = applied;
+  state.facelets = applyMovesN(state.solutionFacelets, state.solution.slice(0, target));
   state.step = target;
   cube3d.setFacelets(state.facelets);
   updateSolutionUi();
@@ -360,11 +429,10 @@ async function stepBack() {
 async function playAll() {
   if (!state.solution.length) return;
   if (!state.solutionFacelets) state.solutionFacelets = state.facelets.slice();
-  // Play remaining moves
   const rest = state.solution.slice(state.step);
   for (let i = 0; i < rest.length; i++) {
     const move = rest[i];
-    state.facelets = applyMoves(state.facelets, [move]);
+    state.facelets = applyMovesN(state.facelets, [move]);
     state.step += 1;
     updateSolutionUi();
     await cube3d.playMoves([move]);
@@ -395,9 +463,7 @@ async function startCamera() {
 
 function stopCamera() {
   if (state.recorder && state.recording) {
-    try {
-      state.recorder.stop();
-    } catch (_) {}
+    try { state.recorder.stop(); } catch (_) {}
   }
   if (state.stream) {
     state.stream.getTracks().forEach((t) => t.stop());
@@ -453,6 +519,15 @@ function pickMime() {
   return undefined;
 }
 
+function lockSampledCenters(colors) {
+  if (is4()) {
+    for (const i of CENTER4) colors[i] = state.activeFace;
+  } else {
+    colors[4] = state.activeFace;
+  }
+  return colors;
+}
+
 function captureAndApplyFace() {
   const video = els.video;
   if (!video.videoWidth) {
@@ -460,13 +535,14 @@ function captureAndApplyFace() {
     return;
   }
   const region = defaultSquareRegion(video.videoWidth, video.videoHeight, 0.14);
-  const colors = sampleFaceColors(video, region);
-  // Keep center locked to face identity
-  colors[4] = state.activeFace;
-  state.facelets = setFaceStickers(state.facelets, state.activeFace, colors);
+  const colors = lockSampledCenters(sampleFaceColors(video, region, state.size));
+  state.facelets = is4()
+    ? setFaceStickers4(state.facelets, state.activeFace, colors)
+    : setFaceStickers(state.facelets, state.activeFace, colors);
   syncCenters();
+  state.lastScramble = null;
   paintUi();
-  setStatus(`${FACE_NAMES[state.activeFace]} 已讀色。不準就點格子手動改，或換下一面。`, "ok");
+  setStatus(`${FACE_NAMES[state.activeFace]} 已讀色。不準就點格子手動改。`, "ok");
 }
 
 function onPhotoFile(file) {
@@ -474,21 +550,20 @@ function onPhotoFile(file) {
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
-    // Draw to video-sized canvas pathway: use image as drawImage source via temp canvas displayed in video? 
-    // Simpler: sample directly from image
     const region = defaultSquareRegion(img.naturalWidth, img.naturalHeight, 0.1);
-    const colors = sampleFaceColors(img, region);
-    colors[4] = state.activeFace;
-    state.facelets = setFaceStickers(state.facelets, state.activeFace, colors);
+    const colors = lockSampledCenters(sampleFaceColors(img, region, state.size));
+    state.facelets = is4()
+      ? setFaceStickers4(state.facelets, state.activeFace, colors)
+      : setFaceStickers(state.facelets, state.activeFace, colors);
     syncCenters();
+    state.lastScramble = null;
     paintUi();
-    // Also show preview on video element via canvas stream if possible
     const c = els["capture-canvas"];
     c.width = img.naturalWidth;
     c.height = img.naturalHeight;
     c.getContext("2d").drawImage(img, 0, 0);
     c.hidden = false;
-    setStatus(`已從照片讀取 ${FACE_NAMES[state.activeFace]}。可手動微調。`, "ok");
+    setStatus(`已從照片讀取 ${FACE_NAMES[state.activeFace]}。`, "ok");
     URL.revokeObjectURL(url);
   };
   img.onerror = () => {
@@ -499,16 +574,13 @@ function onPhotoFile(file) {
 }
 
 function bindEvents() {
+  els["size-3"].addEventListener("click", () => setSize(3));
+  els["size-4"].addEventListener("click", () => setSize(4));
   els["mode-manual"].addEventListener("click", () => setMode("manual"));
   els["mode-photo"].addEventListener("click", () => setMode("photo"));
   els["mode-video"].addEventListener("click", () => setMode("video"));
 
-  els["btn-solve"].addEventListener("click", async () => {
-    await onSolve();
-    if (state.solution.length) {
-      state.solutionFacelets = state.facelets.slice();
-    }
-  });
+  els["btn-solve"].addEventListener("click", () => onSolve());
   els["btn-scramble"].addEventListener("click", () => onScramble());
   els["btn-reset"].addEventListener("click", () => onReset());
   $("btn-clear").addEventListener("click", () => onClearPaint());
@@ -517,9 +589,7 @@ function bindEvents() {
   els["btn-step"].addEventListener("click", () => stepForward());
   els["btn-prev"].addEventListener("click", () => stepBack());
   els["btn-stop"].addEventListener("click", () => stopPlay());
-  els.speed.addEventListener("input", () => {
-    cube3d.setSpeed(Number(els.speed.value));
-  });
+  els.speed.addEventListener("input", () => cube3d.setSpeed(Number(els.speed.value)));
 
   els["btn-cam-start"].addEventListener("click", () => startCamera());
   els["btn-cam-stop"].addEventListener("click", () => {
@@ -537,20 +607,20 @@ function bindEvents() {
       e.target.value = "";
     });
   }
-
   window.addEventListener("beforeunload", () => stopCamera());
 }
 
 function boot() {
   initDom();
-  initSolver();
+  initSolver3();
   cube3d = new Cube3D(els.stage);
+  cube3d.setSize(3);
   state.facelets = createSolvedFacelets();
   paintUi();
   setMode("manual");
   bindEvents();
   cube3d.setSpeed(Number(els.speed.value));
-  setStatus("解方塊工作台就緒。可打亂測試，或清空後用手動／拍照／錄影設定。");
+  setStatus("右側上方可選 3×3 或 4×4。");
 }
 
 boot();
