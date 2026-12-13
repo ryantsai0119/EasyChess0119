@@ -110,9 +110,32 @@ export class Cube3D {
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
+    this.controls.enableRotate = true;
+    this.controls.enableZoom = true;
+    this.controls.enablePan = true;
+    this.controls.rotateSpeed = 0.9;
+    this.controls.zoomSpeed = 0.9;
     this.controls.minDistance = 4;
     this.controls.maxDistance = 14;
     this.controls.target.set(0, 0, 0);
+    // One finger / left-drag: orbit freely around the cube.
+    this.controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.PAN
+    };
+    this.controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    };
+    canvas.style.touchAction = "none";
+    canvas.style.cursor = "grab";
+    canvas.addEventListener("pointerdown", () => {
+      canvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointerup", () => {
+      canvas.style.cursor = "grab";
+    });
 
     const amb = new THREE.AmbientLight(0xffffff, 0.72);
     const key = new THREE.DirectionalLight(0xffffff, 0.85);
